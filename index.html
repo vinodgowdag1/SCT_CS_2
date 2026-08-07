@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Image Encryption Tool • SkillCraft Task 02</title>
+    <meta name="description" content="A web-based image encryption tool using pixel manipulation, bitwise XOR, pixel shuffling, and modular arithmetic.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f17;
+            --bg-card: rgba(22, 28, 38, 0.85);
+            --bg-input: #141a24;
+            --border-color: rgba(255, 255, 255, 0.12);
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --radius-lg: 18px;
+            --radius-md: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.15) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 23, 0.85);
+            backdrop-filter: blur(14px);
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+        }
+
+        .logo-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff, #d1d5db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.78rem;
+            color: var(--accent-cyan);
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 24px;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 28px;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .input-control:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+        }
+
+        .segmented-control {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            gap: 4px;
+        }
+
+        .segmented-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .segmented-btn.active {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Workspace Grid */
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            min-height: 440px;
+        }
+
+        @media (max-width: 650px) {
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-box {
+            background: rgba(14, 18, 26, 0.85);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .preview-box.drag-over {
+            border-color: var(--accent-purple);
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        .preview-label {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: var(--text-secondary);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 340px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            display: none;
+        }
+
+        .placeholder-text {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .upload-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+            color: var(--accent-purple);
+        }
+
+        .btn-download {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            background: rgba(16, 185, 129, 0.9);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .btn-download:hover {
+            background: var(--accent-green);
+            transform: translateY(-1px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-group">
+            <div class="logo-icon">🔐</div>
+            <div>
+                <div class="logo-title">Pixel Image Encryption Tool</div>
+                <div class="logo-subtitle">SkillCraft Technology • Task 02 Deployment</div>
+            </div>
+        </div>
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            Client-Side Engine Ready
+        </div>
+    </header>
+
+    <main>
+        <!-- Controls Card -->
+        <section class="card">
+            <div class="card-title">⚙️ Control Panel</div>
+
+            <form id="encryptForm" onsubmit="handleProcess(event)">
+                <div class="form-group">
+                    <label>Operation Mode</label>
+                    <div class="segmented-control">
+                        <button type="button" class="segmented-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Encrypt</button>
+                        <button type="button" class="segmented-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Decrypt</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="secretKey">Secret Key / Password</label>
+                    <input type="password" id="secretKey" class="input-control" placeholder="Enter secret encryption key..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="algorithm">Manipulation Algorithm</label>
+                    <select id="algorithm" class="input-control">
+                        <option value="xor">XOR Bitwise Cipher (Stream)</option>
+                        <option value="swap">Pixel Position Shuffling (Fisher-Yates)</option>
+                        <option value="math">Modular Arithmetic ((p ± k) % 256)</option>
+                        <option value="all">All Combined (Swap → Math → XOR)</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit" disabled>
+                    🔒 Encrypt Image
+                </button>
+            </form>
+        </section>
+
+        <!-- Image Workspace Card -->
+        <section class="card">
+            <div class="card-title">🖼️ Live Image Workspace</div>
+            
+            <div class="preview-grid">
+                <!-- Original Image Box -->
+                <div class="preview-box" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="preview-label">Original Image</div>
+                    <div id="uploadPlaceholder" class="placeholder-text">
+                        <div class="upload-icon">📁</div>
+                        <strong>Click or Drag & Drop Image</strong>
+                        <div style="margin-top: 4px; font-size: 0.8rem;">PNG, JPG, BMP, WEBP</div>
+                    </div>
+                    <canvas id="sourceCanvas"></canvas>
+                    <input type="file" id="fileInput" style="display:none;" accept="image/*" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- Result Image Box -->
+                <div class="preview-box" style="cursor: default;">
+                    <div class="preview-label">Processed Output</div>
+                    <div id="resultPlaceholder" class="placeholder-text">
+                        <div class="upload-icon" style="color: var(--text-secondary);">⚡</div>
+                        <div>Output image will render here after processing</div>
+                    </div>
+                    <canvas id="resultCanvas"></canvas>
+                    <a id="downloadBtn" class="btn-download" style="display: none;" download="processed_image.png">
+                        ⬇️ Download Image
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Pixel Image Encryption Tool • SkillCraft Technology Task 02 • Deployed on GitHub Pages
+    </footer>
+
+    <script>
+        let currentMode = 'encrypt';
+        let originalImg = null;
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+            document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+            document.getElementById('submitBtn').innerText = mode === 'encrypt' ? '🔒 Encrypt Image' : '🔓 Decrypt Image';
+        }
+
+        // Key hashing helper (FNV-1a 32-bit hash)
+        function deriveSeedFromKey(keyStr) {
+            let hash = 2166136261;
+            for (let i = 0; i < keyStr.length; i++) {
+                hash ^= keyStr.charCodeAt(i);
+                hash = Math.imul(hash, 16777619) >>> 0;
+            }
+            return hash;
+        }
+
+        // Keyed PRNG generator (Mulberry32)
+        function mulberry32(a) {
+            return function() {
+                let t = a += 0x6D2B79F5;
+                t = Math.imul(t ^ t >>> 15, t | 1);
+                t ^= t + Math.imul(t ^ t >>> 8, t | 38);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            }
+        }
+
+        function handleFileSelect(evt) {
+            const file = evt.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    originalImg = img;
+                    const canvas = document.getElementById('sourceCanvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+
+                    canvas.style.display = 'block';
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                    document.getElementById('submitBtn').disabled = false;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Drag and drop handlers
+        const dropZone = document.getElementById('dropZone');
+        ['dragenter', 'dragover'].forEach(name => {
+            dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); }, false);
+        });
+        ['dragleave', 'drop'].forEach(name => {
+            dropZone.addEventListener(name, (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); }, false);
+        });
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                handleFileSelect({ target: { files: files } });
+            }
+        });
+
+        function handleProcess(e) {
+            e.preventDefault();
+            if (!originalImg) return;
+
+            const key = document.getElementById('secretKey').value;
+            const algorithm = document.getElementById('algorithm').value;
+            const submitBtn = document.getElementById('submitBtn');
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = '⌛ Processing Pixels...';
+
+            setTimeout(() => {
+                const width = originalImg.width;
+                const height = originalImg.height;
+
+                const srcCanvas = document.getElementById('sourceCanvas');
+                const srcCtx = srcCanvas.getContext('2d');
+                const srcData = srcCtx.getImageData(0, 0, width, height);
+
+                const resCanvas = document.getElementById('resultCanvas');
+                resCanvas.width = width;
+                resCanvas.height = height;
+                const resCtx = resCanvas.getContext('2d');
+                const resData = resCtx.createImageData(width, height);
+
+                const seed = deriveSeedFromKey(key);
+                const rng = mulberry32(seed);
+
+                const data = new Uint8ClampedArray(srcData.data);
+                const isDecrypt = (currentMode === 'decrypt');
+
+                if (algorithm === 'xor' || algorithm === 'all') {
+                    for (let i = 0; i < data.length; i += 4) {
+                        data[i] ^= Math.floor(rng() * 256);     // R
+                        data[i+1] ^= Math.floor(rng() * 256);   // G
+                        data[i+2] ^= Math.floor(rng() * 256);   // B
+                    }
+                } else if (algorithm === 'math') {
+                    for (let i = 0; i < data.length; i += 4) {
+                        const shiftR = Math.floor(rng() * 255) + 1;
+                        const shiftG = Math.floor(rng() * 255) + 1;
+                        const shiftB = Math.floor(rng() * 255) + 1;
+
+                        if (isDecrypt) {
+                            data[i] = (data[i] - shiftR + 256) % 256;
+                            data[i+1] = (data[i+1] - shiftG + 256) % 256;
+                            data[i+2] = (data[i+2] - shiftB + 256) % 256;
+                        } else {
+                            data[i] = (data[i] + shiftR) % 256;
+                            data[i+1] = (data[i+1] + shiftG) % 256;
+                            data[i+2] = (data[i+2] + shiftB) % 256;
+                        }
+                    }
+                } else if (algorithm === 'swap') {
+                    const numPixels = width * height;
+                    const indices = new Int32Array(numPixels);
+                    for (let i = 0; i < numPixels; i++) indices[i] = i;
+
+                    for (let i = numPixels - 1; i > 0; i--) {
+                        const j = Math.floor(rng() * (i + 1));
+                        const tmp = indices[i];
+                        indices[i] = indices[j];
+                        indices[j] = tmp;
+                    }
+
+                    const outData = new Uint8ClampedArray(data.length);
+                    for (let origPos = 0; origPos < numPixels; origPos++) {
+                        const permPos = indices[origPos];
+                        const srcIdx = (isDecrypt ? permPos : origPos) * 4;
+                        const targetIdx = (isDecrypt ? origPos : permPos) * 4;
+
+                        outData[targetIdx] = data[srcIdx];
+                        outData[targetIdx+1] = data[srcIdx+1];
+                        outData[targetIdx+2] = data[srcIdx+2];
+                        outData[targetIdx+3] = data[srcIdx+3];
+                    }
+                    data.set(outData);
+                }
+
+                resData.data.set(data);
+                resCtx.putImageData(resData, 0, 0);
+
+                resCanvas.style.display = 'block';
+                document.getElementById('resultPlaceholder').style.display = 'none';
+
+                const downloadBtn = document.getElementById('downloadBtn');
+                downloadBtn.href = resCanvas.toDataURL('image/png');
+                downloadBtn.download = `${currentMode}ed_${algorithm}.png`;
+                downloadBtn.style.display = 'flex';
+
+                submitBtn.disabled = false;
+                setMode(currentMode);
+            }, 50);
+        }
+    </script>
+</body>
+</html>
